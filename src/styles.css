@@ -846,3 +846,49 @@ th {
     padding: 8px;
   }
 }
+dialog input {
+  font-size: 16px;
+}
+dialog input:focus-visible {
+  outline: 2px solid var(--green);
+}
+.dialog-buttons {
+  flex-flow: row nowrap;
+}
+.dialog-buttons .btn {
+  min-width: 76px;
+}
+.drawer:not(.dragging) .root-drop:empty {
+  display: none;
+}
+.legacy-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.legacy-row span {
+  flex: 1;
+}
+.legacy-row small {
+  display: block;
+  color: var(--muted);
+}
+.legacy-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+@media (max-width: 620px) {
+  .actions:has(.btn:first-child:nth-last-child(2)) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .drawer-toolbar .btn {
+    padding-inline: 4px;
+  }
+}

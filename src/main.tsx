@@ -1,3 +1,5 @@
+import { flushSync } from 'react-dom'
+import { Legacy } from './Legacy'
 import { createRoot } from 'react-dom/client'
 import { useState, useRef, useEffect } from 'react'
 import {
@@ -7,7 +9,7 @@ import {
   type Library,
   type Sample,
 } from './model'
-import { connect, legacyCount } from './storage'
+import { connect } from './storage'
 import { Drawer, Modal } from './Library'
 import { Card, Results, labels, type Page } from './Assessment'
 import './styles.css'
@@ -21,8 +23,7 @@ function App({ store }: { store: Awaited<ReturnType<typeof connect>> }) {
     [single, mode] = useState(false)
   const [page, tab] = useState<Page>('desc'),
     [step, go] = useState(0),
-    [status, report] = useState('本機自動儲存'),
-    [legacy, warn] = useState('')
+    [status, report] = useState('本機自動儲存')
   const [prompt, request] = useState<{
     title: string
     value: string
@@ -30,19 +31,6 @@ function App({ store }: { store: Awaited<ReturnType<typeof connect>> }) {
   }>()
   const pending = useRef(0)
   useEffect(() => {
-    legacyCount()
-      .catch(() => null)
-      .then((n) =>
-        warn(
-          n === null
-            ? '無法檢查舊版資料，舊庫維持原狀。'
-            : n
-              ? '偵測到 ' +
-                n +
-                ' 筆舊版 PDF 紀錄，需另行遷移。新版備份不含舊資料。'
-              : '',
-        ),
-      )
     function before(e: BeforeUnloadEvent) {
       if (pending.current) e.preventDefault()
     }
@@ -61,7 +49,8 @@ function App({ store }: { store: Awaited<ReturnType<typeof connect>> }) {
       .catch((e) => report('未儲存，請先完整備份。' + e.message))
   }
   function ask(title: string, value: string, done: (v: string) => void) {
-    request({ title, value, done })
+    // Open and focus within the tap for mobile keyboards.
+    flushSync(() => request({ title, value, done }))
   }
   function navigate(p: Page) {
     tab(p)
@@ -173,7 +162,7 @@ function App({ store }: { store: Awaited<ReturnType<typeof connect>> }) {
           )}
         </div>
       </header>
-      {legacy && <p>{legacy}</p>}
+      <Legacy />
       {current && (
         <nav className="tabs">
           {(['desc', 'aff', 'results'] as const).map((p, i) => (
@@ -328,8 +317,13 @@ function App({ store }: { store: Awaited<ReturnType<typeof connect>> }) {
         />
       )}
       {prompt && (
-        <Modal title={prompt.title} close={() => request(undefined)}>
+        <Modal
+          formId="name-form"
+          title={prompt.title}
+          close={() => request(undefined)}
+        >
           <form
+            id="name-form"
             onSubmit={(e) => {
               e.preventDefault()
               const v = String(new FormData(e.currentTarget).get('name')).trim()
@@ -343,12 +337,12 @@ function App({ store }: { store: Awaited<ReturnType<typeof connect>> }) {
               required
               name="name"
               aria-label="名稱"
-              autoFocus
+              type="text"
+              inputMode="text"
+              enterKeyHint="done"
+              autoComplete="off"
               defaultValue={prompt.value}
             />
-            <div className="dialog-buttons">
-              <button className="btn primary">確認</button>
-            </div>
           </form>
         </Modal>
       )}
