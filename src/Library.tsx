@@ -1,3 +1,5 @@
+import { createPortal } from 'react-dom'
+import { useId, useLayoutEffect, useRef } from 'react'
 import { useState, type ReactNode } from 'react'
 import { pack, plan, ungroup, type Library, type Sample } from './model'
 export function Modal({
@@ -11,29 +13,73 @@ export function Modal({
   formId?: string
   children: ReactNode
 }) {
-  return (
-    <dialog
-      ref={(d) => {
-        if (d && !d.open) {
-          d.showModal()
-          if (formId) d.querySelector('input')?.focus()
-        }
-      }}
-      onCancel={close}
-    >
-      <h3>{title}</h3>
-      {children}
-      <div className="dialog-buttons">
-        <button className="btn" onClick={close}>
-          關閉
-        </button>
-        {formId && (
-          <button className="btn primary" form={formId} type="submit">
-            確認
+  const heading = useId()
+  const panel = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const root = document.getElementById('root')!
+    const previous = document.activeElement
+    const overflow = document.body.style.overflow
+    root.inert = true
+    document.body.style.overflow = 'hidden'
+    // Touch devices need the user's tap to focus the editable field.
+    const field = panel.current?.querySelector('input')
+    if (field && !navigator.maxTouchPoints) field.focus()
+    else panel.current?.focus({ preventScroll: true })
+    return () => {
+      root.inert = false
+      document.body.style.overflow = overflow
+      if (previous instanceof HTMLButtonElement)
+        previous.focus({ preventScroll: true })
+    }
+  }, [])
+  return createPortal(
+    <div className="modal-layer">
+      <section
+        className="modal-panel"
+        role="dialog"
+        ref={panel}
+        aria-modal="true"
+        aria-labelledby={heading}
+        tabIndex={-1}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            e.preventDefault()
+            close()
+            return
+          }
+          if (e.key !== 'Tab') return
+          const controls = e.currentTarget.querySelectorAll<HTMLElement>(
+            'input:not([disabled]),button:not([disabled]),select:not([disabled])',
+          )
+          const first = controls[0],
+            last = controls[controls.length - 1]
+          if (
+            e.shiftKey &&
+            (e.target === first || e.target === e.currentTarget)
+          ) {
+            e.preventDefault()
+            last?.focus()
+          } else if (!e.shiftKey && e.target === last) {
+            e.preventDefault()
+            first?.focus()
+          }
+        }}
+      >
+        <h3 id={heading}>{title}</h3>
+        {children}
+        <div className="dialog-buttons">
+          <button className="btn" onClick={close}>
+            關閉
           </button>
-        )}
-      </div>
-    </dialog>
+          {formId && (
+            <button className="btn primary" form={formId} type="submit">
+              確認
+            </button>
+          )}
+        </div>
+      </section>
+    </div>,
+    document.body,
   )
 }
 export async function send(db: Library, ids?: string[]) {
