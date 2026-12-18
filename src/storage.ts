@@ -44,17 +44,34 @@ export async function connect() {
   }
 }
 
-export async function legacyCount() {
+export async function legacyRecords(remove: IDBValidKey[] = []) {
   if (!indexedDB.databases) return null
   if (!(await indexedDB.databases()).some((d) => d.name === 'cva-forms-db'))
-    return 0
+    return []
   const db = await openDB('cva-forms-db', undefined, {
     upgrade(_db, _old, _new, tx) {
       tx.abort()
     },
   })
   try {
-    return await db.count('sessions')
+    if (remove.length) {
+      const write = db.transaction('sessions', 'readwrite')
+      await Promise.all([...remove.map((key) => write.store.delete(key)), write.done])
+    }
+    const tx = db.transaction('sessions')
+    const rows = []
+    let cursor = await tx.store.openCursor()
+    while (cursor) {
+      const { title, sampleName, createdAt } = cursor.value
+      rows.push({
+        key: cursor.primaryKey,
+        name: String(sampleName || title || cursor.primaryKey),
+        date: createdAt ? new Date(createdAt).toLocaleDateString('zh-TW') : '',
+      })
+      cursor = await cursor.continue()
+    }
+    await tx.done
+    return rows
   } finally {
     db.close()
   }

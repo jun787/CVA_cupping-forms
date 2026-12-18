@@ -10,7 +10,7 @@ import {
   pack,
   ungroup,
 } from '../src/model.ts'
-import { connect, legacyCount } from '../src/storage.ts'
+import { connect, legacyRecords } from '../src/storage.ts'
 const t = named('場次'),
   g = named('群組'),
   a = createSample('A', t.id),
@@ -74,7 +74,7 @@ test('fresh storage, queued changes, stale tabs, restore and legacy isolation', 
     },
   })
   await legacy.put('sessions', { values: { p2: 1 } }, 'old')
-  assert.equal(await legacyCount(), 1)
+  assert.equal((await legacyRecords()).length, 1)
   const one = await connect(),
     two = await connect()
   assert.deepEqual(one.data, empty)
@@ -84,4 +84,15 @@ test('fresh storage, queued changes, stale tabs, restore and legacy isolation', 
   await one.commit(empty)
   assert.deepEqual((await connect()).data, empty)
   assert.deepEqual(await legacy.get('sessions', 'old'), { values: { p2: 1 } })
+
+  await one.commit(db)
+  const rows = await legacyRecords()
+  await legacy.put('sessions', { title: 'keep' }, 'later')
+  assert.deepEqual(
+    (await legacyRecords(rows.map((x) => x.key))).map((x) => x.name),
+    ['keep'],
+  )
+  assert.equal(await legacy.get('sessions', 'old'), undefined)
+  assert.deepEqual((await connect()).data, db)
+  legacy.close()
 })

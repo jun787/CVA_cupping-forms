@@ -4,15 +4,20 @@ export function Modal({
   title,
   close,
   children,
+  formId,
 }: {
   title: string
   close: () => void
+  formId?: string
   children: ReactNode
 }) {
   return (
     <dialog
       ref={(d) => {
-        if (d && !d.open) d.showModal()
+        if (d && !d.open) {
+          d.showModal()
+          if (formId) d.querySelector('input')?.focus()
+        }
       }}
       onCancel={close}
     >
@@ -22,6 +27,11 @@ export function Modal({
         <button className="btn" onClick={close}>
           關閉
         </button>
+        {formId && (
+          <button className="btn primary" form={formId} type="submit">
+            確認
+          </button>
+        )}
       </div>
     </dialog>
   )
@@ -108,102 +118,109 @@ export function Drawer({
           move(e.dataTransfer.getData('text/plain'), id)
         }}
       >
-        <div className="group-head">
-          <button
-            className="group-name"
-            onClick={() =>
-              toggle(
-                fold.includes(name + id)
-                  ? fold.filter((x) => x !== name + id)
-                  : [...fold, name + id],
-              )
-            }
-          >
-            {fold.includes(name + id) ? '▸' : '▾'} {name}
-          </button>
-          <span className="group-num">{rows.length}</span>
-          {id && (
-            <>
-              <button
-                className="group-action"
-                title="群組改名"
-                onClick={() =>
-                  ask('群組改名', name, (v) =>
-                    change({
-                      ...db,
-                      groups: db.groups.map((g) =>
-                        g.id === id ? { ...g, name: v } : g,
-                      ),
-                    }),
-                  )
-                }
-              >
-                ✎
-              </button>
-              <button
-                title="刪除群組"
-                className="group-action"
-                onClick={() => {
-                  if (confirm('刪除「' + name + '」？紀錄將移至未分類。'))
-                    change(ungroup(db, id))
-                }}
-              >
-                ×
-              </button>
-            </>
-          )}
-        </div>
-        {!fold.includes(name + id) &&
-          (rows.length ? (
-            rows.map((s) => (
-              <div
-                key={s.id}
-                className="session-item"
-                draggable
-                onDragStart={(e) => e.dataTransfer.setData('text/plain', s.id)}
-              >
-                <span className="grip">⠿</span>
-                <input
-                  type="checkbox"
-                  aria-label={'選取' + s.name}
-                  checked={selected.includes(s.id)}
-                  onChange={(e) =>
-                    select(
-                      e.target.checked
-                        ? [...selected, s.id]
-                        : selected.filter((x) => x !== s.id),
+        {id && (
+          <div className="group-head">
+            <button
+              className="group-name"
+              onClick={() =>
+                toggle(
+                  fold.includes(name + id)
+                    ? fold.filter((x) => x !== name + id)
+                    : [...fold, name + id],
+                )
+              }
+            >
+              {fold.includes(name + id) ? '▸' : '▾'} {name}
+            </button>
+            <span className="group-num">{rows.length}</span>
+            {id && (
+              <>
+                <button
+                  className="group-action"
+                  title="群組改名"
+                  onClick={() =>
+                    ask('群組改名', name, (v) =>
+                      change({
+                        ...db,
+                        groups: db.groups.map((g) =>
+                          g.id === id ? { ...g, name: v } : g,
+                        ),
+                      }),
                     )
                   }
-                />
-                <button
-                  className="item-open"
-                  onClick={() => open(s.sessionId, s.id)}
                 >
-                  <strong>{s.name}</strong>
-                  <small>
-                    {new Date(s.createdAt).toLocaleDateString('zh-TW')}{' '}
-                    {s.saved ? '' : '· 進行中'}
-                  </small>
+                  ✎
                 </button>
                 <button
-                  className="icon"
-                  title="紀錄管理"
-                  onClick={() => setAction(s)}
+                  title="刪除群組"
+                  className="group-action"
+                  onClick={() => {
+                    if (confirm('刪除「' + name + '」？紀錄將移至根目錄。'))
+                      change(ungroup(db, id))
+                  }}
                 >
-                  ⋯
+                  ×
                 </button>
-              </div>
-            ))
-          ) : (
-            <div className="empty-group">拖曳杯測紀錄至此</div>
-          ))}
+              </>
+            )}
+          </div>
+        )}
+        {(!id || !fold.includes(name + id)) &&
+          (rows.length
+            ? rows.map((s) => (
+                <div
+                  key={s.id}
+                  className="session-item"
+                  draggable
+                  onDragStart={(e) =>
+                    e.dataTransfer.setData('text/plain', s.id)
+                  }
+                >
+                  <span className="grip">⠿</span>
+                  <input
+                    type="checkbox"
+                    aria-label={'選取' + s.name}
+                    checked={selected.includes(s.id)}
+                    onChange={(e) =>
+                      select(
+                        e.target.checked
+                          ? [...selected, s.id]
+                          : selected.filter((x) => x !== s.id),
+                      )
+                    }
+                  />
+                  <button
+                    className="item-open"
+                    onClick={() => open(s.sessionId, s.id)}
+                  >
+                    <strong>{s.name}</strong>
+                    <small>
+                      {new Date(s.createdAt).toLocaleDateString('zh-TW')}{' '}
+                      {s.saved ? '' : '· 進行中'}
+                    </small>
+                  </button>
+                  <button
+                    className="icon"
+                    title="紀錄管理"
+                    onClick={() => setAction(s)}
+                  >
+                    ⋯
+                  </button>
+                </div>
+              ))
+            : id && <div className="empty-group">拖曳杯測紀錄至此</div>)}
       </div>
     )
   }
   return (
     <>
       <div className="backdrop open" onClick={close} />
-      <aside className="drawer open">
+      <aside
+        className="drawer open"
+        onDragStart={(e) => e.currentTarget.classList.add('dragging')}
+        onDragEnd={(e) => e.currentTarget.classList.remove('dragging')}
+        onDrop={(e) => e.currentTarget.classList.remove('dragging')}
+      >
         <div className="drawer-head">
           <h2>杯測資料</h2>
           <button className="icon" onClick={close}>
@@ -254,7 +271,7 @@ export function Drawer({
                 )}
               </div>
             ))}
-          {group(null, '未分類')}
+          {group(null, '')}
           {db.groups.map((g) => group(g.id, g.name))}
           <button className="new-group" onClick={addGroup}>
             ＋ 新增群組
@@ -311,7 +328,7 @@ export function Drawer({
               value={action.groupId ?? ''}
               onChange={(e) => move(action.id, e.target.value || null)}
             >
-              <option value="">未分類</option>
+              <option value="">根目錄</option>
               {db.groups.map((g) => (
                 <option key={g.id} value={g.id}>
                   {g.name}
