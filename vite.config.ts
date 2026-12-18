@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  build: { rollupOptions: { input: ['index.html', 'keyboard.html'] } },
   plugins: [
     react(),
     VitePWA({
@@ -18,6 +19,7 @@ export default defineConfig({
         icons: [],
       },
       workbox: {
+        navigateFallbackDenylist: [/^\/keyboard\.html/],
         globPatterns: ['**/*.{js,css,html}'],
       },
     }),
