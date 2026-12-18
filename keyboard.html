@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>D · 原生鍵盤診斷</title>
+    <style>
+      body {
+        margin: 24px auto;
+        padding: 0 16px;
+        max-width: 640px;
+        font: 16px system-ui;
+        color: #252b27;
+      }
+      input,
+      button {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        padding: 12px;
+        font: inherit;
+        border-radius: 8px;
+        border: 1px solid #899d94;
+        margin: 12px 0;
+      }
+      button {
+        background: #386653;
+        color: white;
+      }
+      pre {
+        font: 13px monospace;
+        overflow: auto;
+        max-height: 40vh;
+        white-space: pre-wrap;
+        background: #f4f5f1;
+        padding: 12px;
+        user-select: text;
+        -webkit-user-select: text;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>D · 原生單行輸入</h2>
+    <label
+      >點一下欄位，等兩秒再嘗試輸入。
+      <input
+        type="text"
+        data-probe="D"
+        autocomplete="off"
+        placeholder="點此測試鍵盤"
+    /></label>
+    <p id="trace-state"></p>
+    <p>高度僅供參考。紀錄不含輸入文字，離開前請先複製。</p>
+    <button id="trace-copy">複製診斷結果</button>
+    <div role="status" id="trace-message"></div>
+    <pre id="trace-log"></pre>
+    <a href="/">返回杯測首頁</a>
+    <script type="module" src="/src/native.ts"></script>
+  </body>
+</html>

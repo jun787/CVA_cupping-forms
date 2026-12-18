@@ -1,3 +1,4 @@
+import { trace } from './trace'
 import { Legacy } from './Legacy'
 import { createRoot } from 'react-dom/client'
 import { useState, useRef, useEffect } from 'react'
@@ -28,6 +29,14 @@ function App({ store }: { store: Awaited<ReturnType<typeof connect>> }) {
     value: string
     done: (v: string) => void
   }>()
+  const [diagnosing, diagnose] = useState(false)
+  const probe = useRef<ReturnType<typeof trace>>()
+  useEffect(() => {
+    if (!diagnosing) return
+    const active = trace()
+    probe.current = active
+    return () => active.stop()
+  }, [diagnosing])
   const pending = useRef(0)
   useEffect(() => {
     function before(e: BeforeUnloadEvent) {
@@ -160,6 +169,57 @@ function App({ store }: { store: Awaited<ReturnType<typeof connect>> }) {
           )}
         </div>
       </header>
+      <details
+        className="diagnostics"
+        onToggle={(e) => diagnose(e.currentTarget.open)}
+      >
+        <summary>鍵盤診斷模式</summary>
+        {diagnosing && (
+          <>
+            <p>
+              逐項點一下輸入欄，等兩秒再試打字。請記下鍵盤有沒有出現。測試不建立樣本、不記錄文字、不上傳。收合會清除本次紀錄。
+            </p>
+            <label>
+              A · 單行輸入
+              <input
+                data-probe="A"
+                type="text"
+                autoComplete="off"
+                placeholder="點此測試單行輸入"
+              />
+            </label>
+            <label>
+              B · 多行輸入
+              <textarea
+                data-probe="B"
+                autoComplete="off"
+                placeholder="點此測試多行輸入"
+              />
+            </label>
+            <button
+              className="btn"
+              onClick={() => ask('新增樣本', '', () => {})}
+            >
+              C · 測試新增樣本彈窗
+            </button>
+            <p>
+              在彈窗內點名稱欄，稍候再關閉。最後進入 D，頁面會帶入前三項紀錄。
+            </p>
+            <button
+              className="btn primary"
+              onClick={() => probe.current?.transfer()}
+            >
+              D · 前往原生測試頁
+            </button>
+            <p id="trace-state"></p>
+            <button id="trace-copy" className="btn">
+              複製診斷結果
+            </button>
+            <span id="trace-message" role="status" />
+            <pre id="trace-log" />
+          </>
+        )}
+      </details>
       <Legacy />
       {current && (
         <nav className="tabs">
@@ -333,6 +393,7 @@ function App({ store }: { store: Awaited<ReturnType<typeof connect>> }) {
           >
             <input
               required
+              data-probe={diagnosing ? 'C' : undefined}
               name="name"
               aria-label="名稱"
               type="text"
