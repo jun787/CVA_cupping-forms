@@ -1,6 +1,6 @@
 # CVA 杯測評估
 
-React、TypeScript、Vite PWA。使用 Node.js 24 執行 `npm ci`、`npm test`、`npm run build`，本機開發用 `npm run dev`。
+React、TypeScript、Vite 一般瀏覽器網站。使用 Node.js 24 執行 `npm ci`、`npm test`、`npm run build`，本機開發用 `npm run dev`。
 
 ## 杯測
 
@@ -9,6 +9,8 @@ React、TypeScript、Vite PWA。使用 Node.js 24 執行 `npm ci`、`npm test`�
 欄位採繁中 CVA 綜合評估表第二版（2025 年 10 月）。描述性強度不加總。情感性八項皆填寫後依 SCA-104 換算，0.65625 × 八項總和 + 52.75 − 2 × 不一致杯數 − 4 × 瑕疵杯數，取至最近 0.25 分。杯號依實際位置分別勾選。參見 [SCA 杯測計分](https://sca.coffee/cuppingscore)。
 
 ## 資料安全
+
+舊版主畫面 App 和一般瀏覽器可能各自儲存資料。先在舊 App 下載完整備份，再於慣用瀏覽器匯入合併。確認資料齊全後再移除舊圖示。新版不註冊 Service Worker，保留 `/sw.js` 只供舊版註銷與清理預快取，不提供離線啟動。
 
 - IndexedDB `cva-sensory-v2` 分開儲存 sessions、groups、samples，各筆都有 UUID 和 schemaVersion 2。meta 的 revision 用來攔截舊分頁寫入。若出現未儲存警告，先備份目前分頁、重載再合併。
 - 舊版 `cva-forms-db/sessions` 使用 PDF 欄位識別碼，無法直接對應新版樣本和杯號。僅在支援列舉資料庫的瀏覽器檢查舊筆數，保留原庫，未自動轉換。若需沿用，須另行核對舊欄位對照表並遷移。新版無 PDF 功能。
