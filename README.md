@@ -1,53 +1,16 @@
-# CVA Cupping Forms PWA
+# CVA 杯測評估
 
-使用 Vite + React + TypeScript 建立，採「PDF 背景（pdf.js）+ 透明表單層」策略，支援 `text / checkbox / slider` 三種欄位，並可在 iPhone 優先使用。
+React、TypeScript、Vite PWA。使用 Node.js 24 執行 `npm ci`、`npm test`、`npm run build`，本機開發用 `npm run dev`。
 
-## 重要：資產需自行放置（本 repo 不提交 PDF/字型）
+## 杯測
 
-因 PR 不提交二進位檔，請自行準備並放入：
+直接新增樣本，或建立具名場次再逐次加入樣本。選單的「進行中的杯測」可繼續同場編輯。儲存杯測會結束這些樣本的草稿狀態，所有變更均在本機自動儲存。點選單筆紀錄可查閱結果或切換評估頁修改，同場比較會顯示相同 sessionId 的所有樣本。
 
-- `public/forms/cva.pdf`
-- `public/fonts/msjh.ttf`
+欄位採繁中 CVA 綜合評估表第二版（2025 年 10 月）。描述性強度不加總。情感性八項皆填寫後依 SCA-104 換算，0.65625 × 八項總和 + 52.75 − 2 × 不一致杯數 − 4 × 瑕疵杯數，取至最近 0.25 分。杯號依實際位置分別勾選。參見 [SCA 杯測計分](https://sca.coffee/cuppingscore)。
 
-若資產不存在（404），App 會顯示錯誤提示並停止渲染。
+## 資料安全
 
-## 安裝與啟動
-
-```bash
-npm i
-npm run dev
-```
-
-## 功能摘要
-
-- `/` 表單頁
-  - PDF 每頁由 `pdfjs-dist` 渲染到 canvas 當背景。
-  - 透明 overlay 疊加欄位（text / checkbox / slider）。
-  - 預設頁面為第 2 頁（描述性）。
-  - Sessions 存 IndexedDB（可新建、開啟、複製、刪除，離線優先）。
-
-- `/mapper` 標註頁
-  - 同樣使用 pdf.js 背景。
-  - 可拖拉建立、移動、縮放欄位 rect。
-  - 欄位型別：text / checkbox / slider。
-  - 自動 ID：`p{page}_{type}_{index}`（3 位數連號）。
-  - checkbox Grid 批量生成（rows / cols / spacingX / spacingY）。
-  - slider 點一下設定 `valueAnchor`（0..1 比例）。
-  - `fields.json` 匯入/匯出 + preview。
-
-## 匯出 PDF
-
-- 不直接讀取或修改原始 PDF（避免 SECURED PDF 問題）。
-- 先用 pdf.js 將「有填內容頁」渲染為高解析 PNG bytes。
-- 再用 `pdf-lib` 新建 PDF，將 PNG 當底圖，並疊印：
-  - checkbox：`✓`
-  - slider：只印數字
-  - text：依欄寬換行，超過 `maxLines` 截斷 + `…`
-- 匯出時嵌入 `public/fonts/msjh.ttf`（`@pdf-lib/fontkit` + subset）。
-
-## fields.json 流程
-
-1. 進入 `/mapper`
-2. 對齊欄位
-3. 匯出 `fields.json`
-4. 放到 `public/fields/fields.json`
+- IndexedDB `cva-sensory-v2` 分開儲存 sessions、groups、samples，各筆都有 UUID 和 schemaVersion 2。meta 的 revision 用來攔截舊分頁寫入。若出現未儲存警告，先備份目前分頁、重載再合併。
+- 舊版 `cva-forms-db/sessions` 使用 PDF 欄位識別碼，無法直接對應新版樣本和杯號。僅在支援列舉資料庫的瀏覽器檢查舊筆數，保留原庫，未自動轉換。若需沿用，須另行核對舊欄位對照表並遷移。新版無 PDF 功能。
+- 本機資料限同一瀏覽器與網站。清除網站資料前請下載完整備份。備份含所有新版場次、群組、草稿與紀錄，不含舊版資料。JSON 為明文，分享時也含相關場次、群組名稱及評估者資訊。
+- 選單勾選紀錄即可分享，系統不支援檔案分享時下載 JSON。匯入會驗證版本、關聯與內容。相同 UUID 和內容會略過，相同 UUID 內容不同可保留本機或確認後覆蓋。只有完整備份能執行取代還原。
