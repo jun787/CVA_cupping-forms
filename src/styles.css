@@ -639,7 +639,12 @@ footer {
   padding: 8px;
   border-bottom: 1px solid var(--line);
 }
-dialog {
+.modal-panel {
+  margin: auto;
+  background: white;
+  outline: none;
+  flex-shrink: 0;
+
   border: 1px solid var(--line);
   border-radius: 13px;
   padding: 23px;
@@ -648,20 +653,28 @@ dialog {
   color: var(--ink);
   box-shadow: 0 16px 70px #17291f30;
 }
-dialog::backdrop {
+.modal-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+
   background: #202c2455;
 }
-dialog h3 {
+.modal-panel h3 {
   font-size: 18px;
   margin: 0 0 12px;
 }
-dialog p {
+.modal-panel p {
   font-size: 13px;
   color: var(--muted);
   line-height: 1.65;
 }
-dialog input,
-dialog select {
+.modal-panel input,
+.modal-panel select {
   width: 100%;
   border: 1px solid var(--line);
   padding: 12px;
@@ -819,7 +832,7 @@ h3,
 td,
 th,
 .sample-name,
-dialog {
+.modal-panel {
   overflow-wrap: anywhere;
 }
 td,
@@ -846,10 +859,13 @@ th {
     padding: 8px;
   }
 }
-dialog input {
+.modal-panel input {
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: manipulation;
   font-size: 16px;
 }
-dialog input:focus-visible {
+.modal-panel input:focus {
   outline: 2px solid var(--green);
 }
 .dialog-buttons {

@@ -1,4 +1,3 @@
-import { flushSync } from 'react-dom'
 import { Legacy } from './Legacy'
 import { createRoot } from 'react-dom/client'
 import { useState, useRef, useEffect } from 'react'
@@ -49,8 +48,7 @@ function App({ store }: { store: Awaited<ReturnType<typeof connect>> }) {
       .catch((e) => report('未儲存，請先完整備份。' + e.message))
   }
   function ask(title: string, value: string, done: (v: string) => void) {
-    // Open and focus within the tap for mobile keyboards.
-    flushSync(() => request({ title, value, done }))
+    request({ title, value, done })
   }
   function navigate(p: Page) {
     tab(p)
@@ -338,6 +336,7 @@ function App({ store }: { store: Awaited<ReturnType<typeof connect>> }) {
               name="name"
               aria-label="名稱"
               type="text"
+              placeholder="點此輸入名稱"
               inputMode="text"
               enterKeyHint="done"
               autoComplete="off"
