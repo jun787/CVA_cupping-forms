@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+venv=.graphify-venv
+lock=tools/graphify-requirements.txt
+if ! cmp -s "$lock" "$venv/installed"; then
+    python3 -m venv "$venv"
+    "$venv/bin/python" -m pip install --disable-pip-version-check -q -r "$lock"
+    cp "$lock" "$venv/installed"
+fi
+export PYTHONHASHSEED=0
+case "${1:-}" in
+    update) shift; exec "$venv/bin/python" tools/update_graph.py "$@" ;;
+    query|path|explain|section|--help) exec "$venv/bin/graphify" "$@" ;;
+    *) echo 'Usage: tools/graphify update [--force] | query | path | explain | section | --help' >&2; exit 2 ;;
+esac

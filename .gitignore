@@ -3,3 +3,8 @@ dist
 .vite
 .DS_Store
 *.tsbuildinfo
+
+.graphify-venv/
+graphify-out/*
+!graphify-out/graph.json
+!graphify-out/GRAPH_REPORT.md
