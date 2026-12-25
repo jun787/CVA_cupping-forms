@@ -1,18 +1,24 @@
-# 開發流程
+# Development workflow
 
-1. 每次開發先在專案根目錄執行 `tools/graphify query "符號或主題"`，搭配
-   `graphify-out/GRAPH_REPORT.md`、`tools/graphify explain score` 或
-   `tools/graphify path Results score` 定位原始碼。首次執行會以 Python 3.12、
-   venv 和 pip 從 PyPI 安裝鎖定版本的官方 Graphify（graphifyy）。
-   若無法連線，先查版本內的 graph.json 並說明限制。
-2. 修改前必須開啟實際原始碼，核對定義、呼叫端和測試。圖譜可能過時，
-   INFERRED 關聯須另行驗證。查不到時再搜尋原始碼。
-3. 修改完成後，先將新原始碼加入 Git，再執行 `tools/graphify update` 增量更新。
-   檢查圖譜差異及查詢結果，將變動的 graph.json 和 GRAPH_REPORT.md 隨程式提交。
-   確認刪除或改名合理後才用 `tools/graphify update --force` 完整重建。
-   更新失敗須修復或明確告知，不可宣稱圖譜已同步。
+Prioritize correctness over token savings. Keep lookups focused and avoid redundant reads.
 
-只使用專案入口更新圖譜。範圍為 Git 追蹤的應用程式、測試、README 和指定設定檔。
-新增來源類型、文件或入口變動時，核對 tools/update_graph.py 的範圍及語意關聯。
-掃描前排除密鑰、個資、實際杯測資料與備份，勿提交外部依賴、快取、虛擬環境、
-建置產物或可重新產生的 graph.html。不得將專案內容傳給外部模型。
+1. Use Graphify first from the project root with `tools/graphify query "<symbol or topic>"`.
+   You may skip the initial lookup only for simple tasks with a known location, clear impact, and no cross-module dependencies.
+   Use `tools/graphify explain score`, `tools/graphify path Results score`, or
+   `graphify-out/GRAPH_REPORT.md` as needed. First use installs the pinned
+   `graphifyy` from PyPI with Python 3.12, venv, and pip. For offline lookups, use
+   the committed `graph.json` first and report the limitation.
+2. Use Graphify only for navigation and dependency analysis. Its output is never authoritative.
+   Read full functions, dependencies, and tests as needed. Verify the implementation against the latest source and relevant tests.
+   Broaden the investigation if evidence is incomplete or conflicting.
+   Before editing, check definitions, callers, and tests directly. Verify `INFERRED` links independently.
+3. After edits, stage new source files, then run `tools/graphify update` for an incremental update.
+   Check graph diffs and query results. Commit changed `graph.json` and `GRAPH_REPORT.md` with the code.
+   Use `tools/graphify update --force` for a full rebuild only after confirming deletions or renames are intentional.
+   Fix or report update failures. Never claim the graph is current after a failed update.
+
+Update only through the project wrapper. Index only Git-tracked app code, tests, README, and designated config files.
+Review scope and semantic links in `tools/update_graph.py` when adding source types or changing documentation or entry points.
+Exclude secrets, personal data, real cupping data, and backups before scanning.
+Keep third-party dependencies, caches, virtual environments, build artifacts, and generated `graph.html` out of commits.
+Never send project content to external models.
